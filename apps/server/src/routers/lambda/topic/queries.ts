@@ -25,6 +25,7 @@ import {
   canViewTopic,
 } from '../_helpers/conversationResourceGuard';
 import { batchResolveAgentIdFromSessions, resolveContext } from '../_helpers/resolveContext';
+import { readTopicPreview, topicPreviewInput } from '../_helpers/topicPreview';
 import { readTopicTranscript, topicTranscriptInput } from '../_helpers/topicTranscript';
 import { guardCtx, topicProcedure, topicSearchProcedure } from './procedures';
 
@@ -70,6 +71,14 @@ export const queryRouter = router({
       if (!(await canViewTopic(guardCtx(ctx), topic))) return null;
       return topic;
     }),
+  getTopicPreview: topicProcedure
+    .input(topicPreviewInput)
+    .query(async ({ input, ctx }) =>
+      readTopicPreview(
+        { db: ctx.serverDB, userId: ctx.userId, workspaceId: ctx.workspaceId ?? undefined },
+        input,
+      ),
+    ),
   getTopicTranscript: topicProcedure
     .input(topicTranscriptInput)
     .query(async ({ input, ctx }) =>
